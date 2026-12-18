@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube Shorts Pipeline Dashboard</title>
+<style>
+:root{--bg:#0b0f19;--card:#151b2b;--muted:#8b97ad;--text:#e8edf7;--acc:#6c8cff;--ok:#2ecc71;--warn:#f1c40f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Roboto,sans-serif;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid #232b40;border-radius:14px;padding:18px}
+.card b{font-size:30px}.card span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #232b40;font-size:13px}th{color:var(--muted)}
+a{color:var(--acc);text-decoration:none}.pill{padding:3px 9px;border-radius:20px;font-size:11px}
+.s-uploaded{background:#123a26;color:#5ee6a0}.s-ready{background:#1b2a52;color:#9db4ff}
+.s-generating{background:#3a3210;color:#ffd966}.s-pending{background:#262b38;color:#aab3c5}
+.s-failed,.s-limit_hit{background:#3a1720;color:#ff8a9a}
+.log{background:var(--card);border-radius:14px;padding:14px 18px;margin-top:18px;color:var(--muted);font:12px monospace}
+</style></head><body>
+<h1>📹 YouTube Shorts Pipeline</h1><div class="sub" id="sub">Loading…</div>
+<div class="cards" id="cards"></div>
+<table><thead><tr><th>#</th><th>Video</th><th>Status</th><th>YouTube</th><th>Drive</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="log" id="log"></div>
+<script>
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+document.getElementById('sub').textContent='Book: '+d.book.name+' • Updated: '+new Date(d.generated_at).toLocaleString('hi-IN')+' • Today '+d.counts.uploaded_today+'/'+d.counts.daily_cap;
+const c=d.counts;const items=[['uploaded','Uploaded'],['ready','Ready'],['generating','Generating'],['pending','Pending'],['uploaded_today','Today'],['failed','Blocked']];
+document.getElementById('cards').innerHTML=items.map(x=>'<div class="card"><b>'+(c[x[0]]||0)+'</b><span>'+x[1]+'</span></div>').join('');
+document.getElementById('rows').innerHTML=d.videos.map(v=>'<tr><td>'+v.n+'</td><td>'+v.title+'</td><td><span class="pill s-'+v.status+'">'+v.label+'</span></td><td>'+(v.url?'<a href="'+v.url+'">Watch ↗</a>':'—')+'</td><td>'+(v.gdrive?'<a href="https://drive.google.com/file/d/'+v.gdrive+'/view">File ↗</a>':'—')+'</td></tr>').join('');
+document.getElementById('log').innerHTML=(d.events||[]).map(e=>'<div>'+e.at+' — '+e.event+'</div>').join('');
+}).catch(e=>document.getElementById('sub').textContent='Error: '+e);
+</script></body></html>
