@@ -1,1 +1,61 @@
-<!doctype html><html lang=hi><head><meta charset=utf-8><title>Shorts Pipeline - Advanced Dashboard</title><style>body{background:#0a0e17;color:#e8edf7;font:14px system-ui;padding:22px;margin:0}h1{font-size:22px}h2{font-size:14px;color:#8b97ad;text-transform:uppercase}.sub{color:#8b97ad;margin-bottom:16px}.banner{background:#3a1720;border:1px solid #e74c3c;color:#ff9aa8;padding:14px;border-radius:12px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}.card{background:#141a29;border:1px solid #242c40;border-radius:14px;padding:16px}.card b{font-size:28px;display:block}.card span{color:#8b97ad;font-size:12px}.ok{color:#2ecc71}.acc{color:#6c8cff}.warn{color:#f1c40f}.bad{color:#e74c3c}.panel{background:#141a29;border:1px solid #242c40;border-radius:14px;padding:16px;margin-bottom:18px}.row{display:flex;gap:18px;flex-wrap:wrap}.col{flex:1;min-width:250px}.bar{height:8px;background:#242c40;border-radius:8px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#2ecc71}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid #242c40}th{color:#8b97ad}a{color:#6c8cff;text-decoration:none}.pill{padding:3px 9px;border-radius:20px;font-size:11px;background:#262b38;color:#aab3c5}.s-uploaded{background:#123a26;color:#5ee6a0}.s-ready{background:#1b2a52;color:#9db4ff}.s-generating{background:#3a3210;color:#ffd966}.slot{display:inline-block;padding:8px 14px;border-radius:10px;background:#1b2a52;color:#9db4ff;margin:4px}.slot.done{background:#123a26;color:#5ee6a0}.log{font:12px monospace;color:#8b97ad}</style></head><body><div id=alert></div><h1>YouTube Shorts Pipeline - Advanced Dashboard</h1><div class=sub id=sub>Loading...</div><div class=grid id=cards></div><div class=row><div class='col panel'><h2>Book progress</h2><div id=book></div><div class=bar><i id=bookbar></i></div></div><div class='col panel'><h2>Today's slots (IST)</h2><div id=slots></div></div><div class='col panel'><h2>Drive folders</h2><div id=drive></div></div></div><div class=row><div class='col panel'><h2>Upload history 7d</h2><div id=hist></div></div><div class='col panel'><h2>Pipeline stats</h2><div id=pipe></div></div><div class='col panel'><h2>Recent runs</h2><div id=runs class=log></div></div></div><div class=panel><h2>All videos</h2><table><thead><tr><th>#</th><th>Title</th><th>Status</th><th>YouTube</th><th>Drive</th></tr></thead><tbody id=rows></tbody></table></div><div class=panel><h2>Event log</h2><div id=log class=log></div></div><script>fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{const c=d.counts;if(d.alerts.pdfs_exhausted)document.getElementById('alert').innerHTML='<div class=banner>PDFs khatam! Pipeline ruk gaya. Nayi PDF daalein. '+(d.alerts.pdf_alert_sent?'Email sent.':'')+'</div>';document.getElementById('sub').innerHTML='Book: <b>'+d.book.name+'</b> - Updated: '+new Date(d.generated_at).toLocaleString('hi-IN')+' - Today '+c.uploaded_today+'/'+c.daily_cap;const cards=[['total','Total','acc'],['uploaded','Uploaded','ok'],['ready','Ready','acc'],['generating','Generating','warn'],['pending','Pending','muted'],['failed','Blocked','bad'],['uploaded_today','Today','ok'],[d.drive.pdfs_remaining,'PDFs left','warn'],[d.drive.videos_in_drive,'Drive videos','acc']];document.getElementById('cards').innerHTML=cards.map(x=>'<div class=card><b class='+x[2]+'>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');document.getElementById('book').innerHTML=c.book_progress+'% - '+c.uploaded+'/'+c.total+' uploaded';document.getElementById('bookbar').style.width=c.book_progress+'%';document.getElementById('slots').innerHTML=d.slots.map(s=>'<span class=slot '+(s.done?'done':'')+'>'+String(s.hour).padStart(2,'0')+':00 '+(s.done?'ok':'--')+'</span>').join('');document.getElementById('drive').innerHTML='PDF folder: <code>'+d.drive.pdf_folder_id+'</code><br>Videos folder: <code>'+d.drive.videos_folder_id+'</code><br>PDFs left: <b>'+d.drive.pdfs_remaining+'</b> / Videos: <b>'+d.drive.videos_in_drive+'</b>';document.getElementById('hist').innerHTML=d.history.map(h=>h.date+': <b>'+h.count+'</b>').join(' ')||'none';document.getElementById('pipe').innerHTML='Started: '+d.pipeline.started_at+'<br>Books in progress: '+d.pipeline.books_in_progress+'<br>Books completed: '+d.pipeline.books_completed+'<br>Total generated: '+d.pipeline.total_generated;document.getElementById('runs').innerHTML=(d.runs||[]).map(r=>r.slot+' gen '+r.generated+' hv '+r.harvested+' up '+r.uploaded+' - '+r.note).join('<br>');document.getElementById('rows').innerHTML=d.videos.map(v=>'<tr><td>'+v.n+'</td><td>'+v.title+'</td><td><span class=pill s-'+v.status+'>'+v.label+'</span></td><td>'+(v.url?'<a href='+v.url+'>Watch</a>':'-')+'</td><td>'+(v.gdrive?'<a href=https://drive.google.com/file/d/'+v.gdrive+'/view>File</a>':'-')+'</td></tr>').join('');document.getElementById('log').innerHTML=(d.events||[]).map(e=>e.at+' - '+e.event).join('<br>');}).catch(e=>document.getElementById('sub').textContent='Error: '+e);</script></body></html>
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shorts Pipeline — Advanced Dashboard</title>
+<style>
+:root{--bg:#0a0e17;--card:#141a29;--line:#242c40;--muted:#8b97ad;--text:#e8edf7;--acc:#6c8cff;--ok:#2ecc71;--warn:#f1c40f;--bad:#e74c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Roboto,sans-serif;padding:22px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.banner{background:#3a1720;border:1px solid #e74c3c;color:#ff9aa8;padding:14px 18px;border-radius:12px;margin-bottom:16px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card b{font-size:28px;display:block}.card span{color:var(--muted);font-size:12px}
+.ok{color:var(--ok)}.acc{color:var(--acc)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+.row{display:flex;gap:18px;flex-wrap:wrap}.col{flex:1;min-width:250px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted)}a{color:var(--acc);text-decoration:none}
+.pill{padding:3px 9px;border-radius:20px;font-size:11px;background:#262b38;color:#aab3c5}
+.s-uploaded{background:#123a26;color:#5ee6a0}.s-ready{background:#1b2a52;color:#9db4ff}.s-generating{background:#3a3210;color:#ffd966}
+.s-failed,.s-limit_hit{background:#3a1720;color:#ff8a9a}
+.slot{display:inline-block;padding:8px 14px;border-radius:10px;background:#1b2a52;color:#9db4ff;margin:4px;font-size:12px}
+.slot.done{background:#123a26;color:#5ee6a0}
+.log{font:12px monospace;color:var(--muted)}.log div{padding:3px 0}
+</style></head><body>
+<div id="alert"></div>
+<h1>YouTube Shorts Pipeline — Advanced Dashboard</h1>
+<div class="sub" id="sub">Loading…</div>
+<div class="grid" id="cards"></div>
+<div class="row">
+ <div class="col panel"><h2>Book progress</h2><div id="book"></div><div class="bar"><i id="bookbar"></i></div></div>
+ <div class="col panel"><h2>Today's upload slots (IST)</h2><div id="slots"></div></div>
+ <div class="col panel"><h2>Drive folders</h2><div id="drive"></div></div>
+</div>
+<div class="row">
+ <div class="col panel"><h2>Upload history (7 days)</h2><div id="hist"></div></div>
+ <div class="col panel"><h2>Pipeline stats</h2><div id="pipe"></div></div>
+ <div class="col panel"><h2>Recent runs</h2><div id="runs" class="log"></div></div>
+</div>
+<div class="panel"><h2>All videos</h2><table><thead><tr><th>#</th><th>Title</th><th>Status</th><th>YouTube</th><th>Drive</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="panel"><h2>Event log</h2><div id="log" class="log"></div></div>
+<script>
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+ const c=d.counts; var a='';
+ if(d.alerts.pdfs_exhausted) a+='<div class="banner">🚨 PDFs khatam ho gaye hain — pipeline ruk gaya. Nayi PDF G-Drive folder me daalein. '+(d.alerts.pdf_alert_sent?'Email alert bhej diya gaya.':'')+'</div>';
+ if(d.alerts.youtube_limit_hit) a+='<div class="banner" style="background:#3a2a10;border-color:#f1c40f;color:#ffd966">⚠️ YouTube 24-hour upload limit active (rolling). Auto-retry after: '+(d.alerts.youtube_limit_until||'~24h')+'. No action needed.</div>';
+ document.getElementById('alert').innerHTML=a;
+ document.getElementById('sub').innerHTML='Book: <b>'+d.book.name+'</b> • Updated: '+new Date(d.generated_at).toLocaleString('hi-IN')+' • Today '+c.uploaded_today+'/'+c.daily_cap;
+ const cards=[['total','Total videos','acc'],['uploaded','Uploaded','ok'],['ready','Ready (Drive)','acc'],['generating','Generating','warn'],['pending','Pending','muted'],['failed','Blocked','bad'],['uploaded_today','Uploads today','ok'],[d.drive.pdfs_remaining,'PDFs left','warn'],[d.drive.videos_in_drive,'Videos in Drive','acc']];
+ document.getElementById('cards').innerHTML=cards.map(x=>'<div class="card"><b class="'+x[2]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ document.getElementById('book').innerHTML=c.book_progress+'% complete • '+c.uploaded+'/'+c.total+' uploaded';
+ document.getElementById('bookbar').style.width=c.book_progress+'%';
+ document.getElementById('slots').innerHTML=d.slots.map(s=>'<span class="slot '+(s.done?'done':'')+'">'+String(s.hour).padStart(2,'0')+':00 '+(s.done?'✓':'○')+'</span>').join('');
+ document.getElementById('drive').innerHTML='PDF folder: <code>'+d.drive.pdf_folder_id+'</code><br>Videos folder: <code>'+d.drive.videos_folder_id+'</code><br>PDFs left: <b>'+d.drive.pdfs_remaining+'</b> • Videos: <b>'+d.drive.videos_in_drive+'</b>';
+ document.getElementById('hist').innerHTML=d.history.map(h=>'<div>'+h.date+' : <b>'+h.count+'</b> uploads</div>').join('')||'No data yet';
+ document.getElementById('pipe').innerHTML='Started: '+d.pipeline.started_at+'<br>Books in progress: '+d.pipeline.books_in_progress+'<br>Books completed: '+d.pipeline.books_completed+'<br>Total generated: '+d.pipeline.total_generated;
+ document.getElementById('runs').innerHTML=(d.runs||[]).map(r=>'<div>'+r.at+' ['+r.slot+'] gen '+r.generated+' / hv '+r.harvested+' / up '+r.uploaded+' — '+r.note+'</div>').join('');
+ document.getElementById('rows').innerHTML=d.videos.map(v=>'<tr><td>'+v.n+'</td><td>'+v.title+'</td><td><span class="pill s-'+v.status+'">'+v.label+'</span></td><td>'+(v.url?'<a href="'+v.url+'">Watch ↗</a>':'—')+'</td><td>'+(v.gdrive?'<a href="https://drive.google.com/file/d/'+v.gdrive+'/view">File ↗</a>':'—')+'</td></tr>').join('');
+ document.getElementById('log').innerHTML=(d.events||[]).map(e=>'<div>'+e.at+' — '+e.event+'</div>').join('');
+}).catch(e=>document.getElementById('sub').textContent='Error: '+e);
+</script></body></html>
